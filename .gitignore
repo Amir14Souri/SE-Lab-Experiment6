@@ -30,3 +30,6 @@ Thumbs.db
 
 # Environment overrides
 .env
+
+# Local experiment definition
+/SE-Lab5.pdf

@@ -1,0 +1,16 @@
+# Include only the files needed to build the two images.
+**
+!Dockerfile
+!Dockerfile.single-stage
+!backend/
+!backend/.mvn/
+!backend/.mvn/**
+!backend/mvnw
+!backend/pom.xml
+!backend/src/
+!backend/src/main/
+!backend/src/main/**
+!frontend/
+!frontend/**
+!nginx/
+!nginx/**

@@ -13,5 +13,3 @@ test('grade labels distinguish an ungraded submission from a zero grade', () => 
   assert.equal(gradeLabel(0), '0');
   assert.equal(gradeLabel(18, 'A'), '18 (A)');
 });
-
-debugger;

@@ -1,0 +1,96 @@
+name: Experiment 6
+
+on:
+  push:
+    branches: [experiment/ci-cd]
+  pull_request:
+    branches: [experiment/ci-cd]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Checkstyle
+        working-directory: backend
+        run: >-
+          sh mvnw -B -ntp org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check
+          -Dcheckstyle.config.location=checkstyle.xml -Dcheckstyle.includeTestSourceDirectory=true
+
+  test-backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Base and regression tests
+        working-directory: backend
+        run: sh mvnw -B -ntp test
+      - name: PostgreSQL integration
+        working-directory: backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/postgres
+          SPRING_DATASOURCE_USERNAME: postgres
+        run: sh mvnw -B -ntp -Dtest=PostgresCourseTest test
+
+  test-frontend:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_DB: selab
+      POSTGRES_USER: selab
+      COMPOSE_FILE: docker-compose.yml:scripts/e2e.yml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Compile the test-only API
+        working-directory: backend
+        run: sh mvnw -B -ntp test-compile
+      - name: Run browser CRUD tests
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          export POSTGRES_PASSWORD="$password"
+          docker compose up --build -d --wait --wait-timeout 180
+          npm run e2e
+      - if: always()
+        run: docker compose down -v
+        env:
+          POSTGRES_PASSWORD: cleanup

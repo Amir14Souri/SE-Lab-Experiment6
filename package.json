@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint frontend/src scripts/*.mjs",
+    "test": "node --test scripts/frontend.test.mjs",
+    "e2e": "playwright test scripts/submission.spec.mjs --reporter=list"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "eslint": "9.39.4"
+  }
+}

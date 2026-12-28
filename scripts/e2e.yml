@@ -1,0 +1,12 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: e2e
+    volumes:
+      - ./backend/target/test-classes:/e2e:ro
+    entrypoint:
+      - java
+      - -Dloader.path=/e2e
+      - -cp
+      - app.jar
+      - org.springframework.boot.loader.launch.PropertiesLauncher

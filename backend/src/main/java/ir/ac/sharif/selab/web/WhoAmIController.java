@@ -23,7 +23,7 @@ public class WhoAmIController {
     @GetMapping("/api/whoami")
     public Map<String, String> whoAmI(@RequestParam(name = "delayMs", defaultValue = "0") int delayMs)
             throws InterruptedException {
-        if (delayMs < 0 || delayMs > MAX_DELAY_MS) {
+        if (delayMs < 0 || delayMs >= MAX_DELAY_MS) {
             throw new BadRequestException("تأخیر باید بین صفر و ۲۰۰۰ میلی‌ثانیه باشد");
         }
 

@@ -161,3 +161,45 @@ jobs:
               docker push "$target:$tag"
             done
           done
+
+  deploy:
+    needs: push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-cd'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: experiment-6-deployment
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    env:
+      INITIAL_SHA: 4cd880f3b9c9eade2c4757db45857c0803f3f2be
+      POSTGRES_DB: selab
+      POSTGRES_USER: selab
+      CANDIDATE_DB_HOST: invalid-db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy and check both versions without application sources
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          export POSTGRES_PASSWORD="$password"
+          mkdir -p "$RUNNER_TEMP/deploy"
+          cp docker-compose.prod.yml scripts/{deploy,probe}.py "$RUNNER_TEMP/deploy/"
+          cd "$RUNNER_TEMP/deploy"
+          for tag in "$INITIAL_SHA" "$GITHUB_SHA"; do
+            BACKEND_TAG="$tag" NGINX_TAG="$tag" docker compose -f docker-compose.prod.yml pull
+          done
+          set -o pipefail
+          python3 -u deploy.py "$INITIAL_SHA" "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deployment-observations
+          path: ${{ runner.temp }}/deploy/requests.csv
+          if-no-files-found: ignore

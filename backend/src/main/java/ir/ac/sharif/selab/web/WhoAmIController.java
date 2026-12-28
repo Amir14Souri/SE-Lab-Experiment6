@@ -12,9 +12,12 @@ public class WhoAmIController {
     private static final int MAX_DELAY_MS = 2_000;
 
     private final String instance;
+    private final String version;
 
-    public WhoAmIController(@Value("${HOSTNAME:local}") String instance) {
+    public WhoAmIController(@Value("${HOSTNAME:local}") String instance,
+                           @Value("${APP_VERSION:local}") String version) {
         this.instance = instance;
+        this.version = version;
     }
 
     @GetMapping("/api/whoami")
@@ -25,6 +28,6 @@ public class WhoAmIController {
         }
 
         Thread.sleep(delayMs);
-        return Map.of("instance", instance);
+        return Map.of("instance", instance, "version", version);
     }
 }

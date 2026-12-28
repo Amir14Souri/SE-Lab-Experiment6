@@ -17,6 +17,9 @@ RUN addgroup -S -g 10001 selab && adduser -S -D -H -u 10001 -G selab selab
 COPY --from=build /workspace/backend/target/selab-*.jar app.jar
 USER 10001:10001
 
+ARG APP_VERSION=local
+LABEL org.opencontainers.image.revision=${APP_VERSION}
+ENV APP_VERSION=${APP_VERSION}
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50.0" \
     MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED=true \
     MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE=readinessState,db

@@ -176,7 +176,7 @@ jobs:
       INITIAL_SHA: 4cd880f3b9c9eade2c4757db45857c0803f3f2be
       POSTGRES_DB: selab
       POSTGRES_USER: selab
-      CANDIDATE_DB_HOST: invalid-db
+      CANDIDATE_DB_HOST: db
     steps:
       - uses: actions/checkout@v4
       - uses: docker/login-action@v3
